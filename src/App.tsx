@@ -792,52 +792,122 @@ export default function App() {
     edgesRef.current = edges
   }, [edges])
 
+  type TreeFileData = { nodes: InitialNode[]; edges: InitialEdge[] }
+  const [seedData, setSeedData] = useState<TreeFileData | null>(null)
+
+  useEffect(() => {
+    fetch('/api/tree?t=' + Date.now())
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error('non-ok'))))
+      .then((d: TreeFileData) => {
+        if (!d?.nodes?.length) {
+          setSeedData({ nodes: INITIAL_NODES, edges: INITIAL_EDGES })
+          return
+        }
+        setSeedData(d)
+      })
+      .catch(() => setSeedData({ nodes: INITIAL_NODES, edges: INITIAL_EDGES }))
+  }, [])
+
+  const buildNodesFromSeed = useCallback(
+    (seed: TreeFileData): SkillNode[] =>
+      seed.nodes.map((n) => ({
+        id: n.id,
+        type: 'skill',
+        position: { x: n.x, y: n.y },
+        data: {
+          label: n.label,
+          shape: n.shape,
+          onAddChild: handleAddChild,
+          onAddParent: handleAddParent,
+          onLabelChange: handleLabelChange,
+          onDelete: handleDeleteNode,
+        },
+      })),
+    [handleAddChild, handleAddParent, handleLabelChange, handleDeleteNode],
+  )
+
+  const buildEdgesFromSeed = useCallback(
+    (seed: TreeFileData): Edge[] =>
+      seed.edges.map((e) => ({
+        id: e.id,
+        source: e.source,
+        target: e.target,
+        sourceHandle: e.side ? 'right' : 'bottom',
+        targetHandle: e.side ? 'right' : 'top',
+        type: 'skill',
+        markerEnd: { type: MarkerType.ArrowClosed, color: '#1a1a1a', width: 12, height: 12 },
+        data: { label: e.label, onLabelChange: handleEdgeLabelChange },
+      })),
+    [handleEdgeLabelChange],
+  )
+
   const initializedRef = useRef(false)
   useEffect(() => {
     if (initializedRef.current) return
+    if (!seedData) return
     initializedRef.current = true
 
-    const initNodes: SkillNode[] = INITIAL_NODES.map((n) => ({
-      id: n.id,
-      type: 'skill',
-      position: { x: n.x, y: n.y },
-      data: {
-        label: n.label,
-        shape: n.shape,
-        onAddChild: handleAddChild,
-        onAddParent: handleAddParent,
-        onLabelChange: handleLabelChange,
-        onDelete: handleDeleteNode,
-      },
-    }))
-
-    const initEdges: Edge[] = INITIAL_EDGES.map((e) => ({
-      id: e.id,
-      source: e.source,
-      target: e.target,
-      sourceHandle: e.side ? 'right' : 'bottom',
-      targetHandle: e.side ? 'right' : 'top',
-      type: 'skill',
-      markerEnd: { type: MarkerType.ArrowClosed, color: '#1a1a1a', width: 12, height: 12 },
-      data: { label: e.label, onLabelChange: handleEdgeLabelChange },
-    }))
-
-    const maxId = INITIAL_NODES.reduce((max, n) => {
+    const maxId = seedData.nodes.reduce((max, n) => {
       const m = n.id.match(/^[a-z]?(\d+)$/i)
       if (!m) return max
       return Math.max(max, parseInt(m[1]!, 10))
     }, 0)
     counterRef.current = Math.max(counterRef.current, maxId)
 
-    setNodes(initNodes)
-    setEdges(initEdges)
-  }, [
-    handleAddChild,
-    handleAddParent,
-    handleLabelChange,
-    handleDeleteNode,
-    handleEdgeLabelChange,
-  ])
+    setNodes(buildNodesFromSeed(seedData))
+    setEdges(buildEdgesFromSeed(seedData))
+  }, [seedData, buildNodesFromSeed, buildEdgesFromSeed])
+
+  const writeTimerRef = useRef<number | null>(null)
+  useEffect(() => {
+    if (!initializedRef.current) return
+    if (writeTimerRef.current) window.clearTimeout(writeTimerRef.current)
+    writeTimerRef.current = window.setTimeout(() => {
+      const data: TreeFileData = {
+        nodes: nodes.map((n) => ({
+          id: n.id,
+          label: n.data.label,
+          shape: n.data.shape,
+          x: n.position.x,
+          y: n.position.y,
+        })),
+        edges: edges.map((e) => ({
+          id: e.id,
+          source: e.source,
+          target: e.target,
+          label: (e.data as SkillEdgeData | undefined)?.label,
+          side: e.sourceHandle === 'right' && e.targetHandle === 'right',
+        })),
+      }
+      fetch('/api/tree', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data, null, 2),
+      }).catch((err) => console.warn('tree save failed', err))
+    }, 500)
+    return () => {
+      if (writeTimerRef.current) window.clearTimeout(writeTimerRef.current)
+    }
+  }, [nodes, edges])
+
+  const handleReloadFromFile = useCallback(async () => {
+    try {
+      const r = await fetch('/api/tree?t=' + Date.now())
+      if (!r.ok) return
+      const d: TreeFileData = await r.json()
+      if (!d?.nodes) return
+      const maxId = d.nodes.reduce((max, n) => {
+        const m = n.id.match(/^[a-z]?(\d+)$/i)
+        if (!m) return max
+        return Math.max(max, parseInt(m[1]!, 10))
+      }, 0)
+      counterRef.current = Math.max(counterRef.current, maxId)
+      setNodes(buildNodesFromSeed(d))
+      setEdges(buildEdgesFromSeed(d))
+    } catch (err) {
+      console.warn('reload failed', err)
+    }
+  }, [buildNodesFromSeed, buildEdgesFromSeed])
 
   const onNodesChange = useCallback(
     (changes: NodeChange<SkillNode>[]) =>
@@ -1020,6 +1090,14 @@ export default function App() {
       style={{ width: '100vw', height: '100vh', position: 'relative' }}
     >
       <div className="btn-group">
+        <button
+          type="button"
+          className="copy-md-btn copy-md-btn-secondary"
+          onClick={handleReloadFromFile}
+          title="reload tree from tree.json (use after claude updates the file)"
+        >
+          reload from file
+        </button>
         <button
           type="button"
           className="copy-md-btn copy-md-btn-secondary"

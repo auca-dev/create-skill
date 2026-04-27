@@ -33,9 +33,35 @@ The skill auto-clones this repo to `~/.claude/skills/auca-create-skill/create-sk
 
 ## Buttons
 
+- **reload from file** — re-read `tree.json` (use after Claude has written the file from the terminal side)
 - **copy structure** — copy the markdown structure outline to clipboard (paste into Claude)
 - **download structure** — save the same as `<slug>-structure.md`
 - **download as png** — render the underlying mermaid via `kroki.io/mermaid/png`
+
+## File-backed sync — `tree.json`
+
+The editor and Claude share state through a file at the repo root: **`tree.json`** (gitignored).
+
+- On mount, the editor `GET`s `/api/tree` (served by a Vite middleware) and seeds the canvas. If the file is missing, defaults to a single root node `X`.
+- On every change (debounced 500 ms), the editor `PUT`s the current state back to `/api/tree`, which writes `tree.json`.
+- Claude can `Read` / `Write` the same `tree.json` directly. After Claude writes, click **reload from file** in the editor to pick up changes.
+
+**Schema:**
+
+```json
+{
+  "nodes": [
+    { "id": "root", "label": "auca-create-skill", "shape": "action", "x": 0, "y": 0 },
+    { "id": "p1",   "label": "1. detect input",  "shape": "phase",  "x": 0, "y": 160 }
+  ],
+  "edges": [
+    { "id": "e1", "source": "root", "target": "p1" },
+    { "id": "e2", "source": "q1",   "target": "p5", "label": "NO", "side": true }
+  ]
+}
+```
+
+`shape` ∈ `{ "action", "question", "phase" }`. `side: true` routes the edge `right→right` for back-edges (loops). Edge `label` is optional. Coords are pixels.
 
 ## Node shapes
 
