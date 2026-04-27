@@ -1,0 +1,576 @@
+.skill-node {
+  position: relative;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: 12px;
+  color: #1a1a1a;
+  text-align: center;
+}
+
+.skill-node {
+  width: fit-content;
+  max-width: 380px;
+  box-sizing: border-box;
+}
+
+.skill-node-action {
+  background: #fff;
+  border: 1.5px solid #1a1a1a;
+  border-radius: 8px;
+  padding: 12px 20px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.skill-node-question {
+  background: transparent;
+  padding: 18px 32px;
+}
+
+.skill-node-phase {
+  background: #fff;
+  border: 1.5px solid #1a1a1a;
+  border-radius: 8px;
+  padding: 12px 20px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.skill-node-phase::before,
+.skill-node-phase::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  width: 1.5px;
+  background: #1a1a1a;
+  z-index: 0;
+}
+
+.skill-node-phase::before {
+  left: 6px;
+}
+
+.skill-node-phase::after {
+  right: 6px;
+}
+
+.skill-node-root.skill-node-phase {
+  background: #1a1a1a;
+  color: #fff;
+  border-color: #1a1a1a;
+}
+
+.skill-node-root.skill-node-phase::before,
+.skill-node-root.skill-node-phase::after {
+  background: #fff;
+}
+
+.skill-node-question .oval-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.skill-node-root.skill-node-action {
+  background: #1a1a1a;
+  color: #fff;
+  border-color: #1a1a1a;
+}
+
+.skill-node-root .skill-node-input {
+  caret-color: #fff;
+}
+
+.skill-node-content {
+  position: relative;
+  z-index: 1;
+}
+
+.skill-node-label {
+  font-weight: 500;
+  max-width: 380px;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  white-space: pre-wrap;
+  line-height: 1.4;
+}
+
+.skill-node-input {
+  all: unset;
+  font: inherit;
+  color: inherit;
+  caret-color: currentColor;
+  text-align: center;
+  background: transparent;
+  border: none;
+  outline: none;
+  box-shadow: none;
+  padding: 0;
+  margin: 0;
+  field-sizing: content;
+  min-width: 1ch;
+  max-width: 380px;
+  resize: none;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  line-height: 1.4;
+  display: block;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.skill-node-port {
+  width: 18px !important;
+  height: 18px !important;
+  min-width: 0;
+  min-height: 0;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 50%;
+  opacity: 1;
+  z-index: 4;
+  cursor: crosshair;
+}
+
+.skill-node-port::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  margin-top: -4.5px;
+  margin-left: -4.5px;
+  background: #fff;
+  border: 1.5px solid #1a1a1a;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  transition: background 0.15s ease, transform 0.15s ease, opacity 0.15s ease;
+  box-sizing: border-box;
+}
+
+.react-flow__handle-bottom.skill-node-port {
+  transform: translate(-50%, 0) !important;
+}
+
+.react-flow__handle-bottom.skill-node-port::after {
+  top: auto;
+  bottom: 0;
+  margin-top: 0;
+  margin-bottom: -4.5px;
+}
+
+.react-flow__handle-top.skill-node-port {
+  transform: translate(-50%, 0) !important;
+}
+
+.react-flow__handle-top.skill-node-port::after {
+  top: 0;
+  bottom: auto;
+  margin-top: -4.5px;
+}
+
+.react-flow__handle-left.skill-node-port {
+  transform: translate(0, -50%) !important;
+}
+
+.react-flow__handle-left.skill-node-port::after {
+  top: 50%;
+  left: 0;
+  margin-top: -4.5px;
+  margin-left: -4.5px;
+}
+
+.react-flow__handle-right.skill-node-port {
+  transform: translate(0, -50%) !important;
+}
+
+.react-flow__handle-right.skill-node-port::after {
+  top: 50%;
+  left: auto;
+  right: 0;
+  margin-top: -4.5px;
+  margin-left: 0;
+  margin-right: -4.5px;
+}
+
+.skill-node:hover .skill-node-port::after,
+.skill-node-port:hover::after,
+.is-connecting .skill-node-port::after {
+  opacity: 1;
+}
+
+.skill-node-port:hover::after {
+  background: #1a1a1a;
+  transform: scale(1.35);
+}
+
+.skill-node-add {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid #1a1a1a;
+  background: #fff;
+  color: #1a1a1a;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  z-index: 3;
+}
+
+.skill-node-add-bottom {
+  bottom: -32px;
+}
+
+.skill-node-add-top {
+  top: -32px;
+}
+
+.skill-node-add-top::after,
+.skill-node-add-bottom::after {
+  content: '';
+  position: absolute;
+  left: -8px;
+  right: -8px;
+  height: 22px;
+  background: transparent;
+}
+
+.skill-node-add-top::after {
+  top: 100%;
+}
+
+.skill-node-add-bottom::after {
+  bottom: 100%;
+}
+
+.skill-node-delete {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  transform: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1.5px solid #1a1a1a;
+  background: #fff;
+  color: #1a1a1a;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  z-index: 3;
+}
+
+.skill-node:hover .skill-node-delete,
+.skill-node-delete:focus-visible {
+  opacity: 1;
+}
+
+.skill-node-delete:hover {
+  background: #1a1a1a;
+  color: #fff;
+}
+
+.skill-node:hover .skill-node-add,
+.skill-node-add:focus-visible {
+  opacity: 1;
+}
+
+.skill-node-add:hover {
+  background: #1a1a1a;
+  color: #fff;
+}
+
+.skill-node-root .skill-node-add,
+.skill-node-root .skill-node-add:hover {
+  background: #fff;
+  color: #1a1a1a;
+  border-color: #1a1a1a;
+}
+
+.skill-node-popover {
+  position: fixed;
+  background: #fff;
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  z-index: 2147483647;
+  min-width: 140px;
+}
+
+.popover-option {
+  all: unset;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 11px;
+  color: #1a1a1a;
+}
+
+.popover-option:hover {
+  background: #f4f4f5;
+}
+
+.popover-icon {
+  width: 14px;
+  height: 14px;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.popover-icon-rect {
+  border: 1.5px solid #1a1a1a;
+  border-radius: 2px;
+}
+
+.popover-icon-oval {
+  border: 1.5px solid #1a1a1a;
+  border-radius: 50%;
+  width: 14px;
+  height: 9px;
+}
+
+.popover-icon-phase {
+  position: relative;
+  border: 1.5px solid #1a1a1a;
+  border-radius: 2px;
+}
+
+.popover-icon-phase::before,
+.popover-icon-phase::after {
+  content: '';
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  width: 1px;
+  background: #1a1a1a;
+}
+
+.popover-icon-phase::before {
+  left: 2px;
+}
+
+.popover-icon-phase::after {
+  right: 2px;
+}
+
+.skill-edge-label {
+  position: absolute;
+  pointer-events: all;
+  background: #fff;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: 10px;
+  color: #1a1a1a;
+  white-space: nowrap;
+}
+
+.skill-edge-input {
+  text-align: center;
+}
+
+.btn-group {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 10;
+  display: flex;
+  gap: 8px;
+}
+
+.copy-md-btn {
+  background: #1a1a1a;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 14px;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  transition: background 0.15s ease;
+}
+
+.copy-md-btn:hover {
+  background: #333;
+}
+
+.copy-md-btn-secondary {
+  background: #fff;
+  color: #1a1a1a;
+  border: 1.5px solid #1a1a1a;
+}
+
+.copy-md-btn-secondary:hover {
+  background: #f4f4f5;
+}
+
+.edge-context-menu {
+  position: fixed;
+  z-index: 2147483647;
+  background: #fff;
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+  padding: 4px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  min-width: 160px;
+}
+
+.edge-context-menu-item {
+  all: unset;
+  display: block;
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: 11px;
+  color: #1a1a1a;
+  box-sizing: border-box;
+}
+
+.edge-context-menu-item:hover {
+  background: #f4f4f5;
+}
+
+.edge-context-menu-item-danger {
+  color: #b91c1c;
+}
+
+.edge-context-menu-item-danger:hover {
+  background: #fee2e2;
+}
+
+.structure-panel {
+  position: absolute;
+  bottom: 16px;
+  right: 16px;
+  z-index: 5;
+  width: 360px;
+  max-height: 50vh;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  overflow: hidden;
+}
+
+.structure-panel-header {
+  all: unset;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px 12px;
+  background: #1a1a1a;
+  color: #fff;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.structure-panel-header:hover {
+  background: #2a2a2a;
+}
+
+.structure-panel-chevron {
+  font-size: 14px;
+  line-height: 1;
+  font-weight: 400;
+  opacity: 0.7;
+}
+
+.structure-panel-body {
+  padding: 10px 14px;
+  overflow-y: auto;
+  font-size: 11px;
+  color: #1a1a1a;
+  line-height: 1.5;
+}
+
+.structure-panel-body h1 {
+  font-size: 13px;
+  font-weight: 600;
+  margin: 0 0 6px;
+}
+
+.structure-panel-body h2 {
+  font-size: 12px;
+  font-weight: 600;
+  margin: 10px 0 4px;
+}
+
+.structure-panel-body p {
+  margin: 0 0 6px;
+}
+
+.structure-panel-body ul {
+  margin: 0 0 6px;
+  padding-left: 16px;
+}
+
+.structure-panel-body li {
+  margin: 2px 0;
+}
+
+.structure-panel-body code {
+  background: #f4f4f5;
+  padding: 1px 4px;
+  border-radius: 3px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+}
+
+.structure-panel-body pre {
+  background: #1a1a1a;
+  color: #f4f4f5;
+  padding: 8px 10px;
+  border-radius: 4px;
+  overflow-x: auto;
+  margin: 6px 0;
+  font-size: 10px;
+}
+
+.structure-panel-body pre code {
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  font-size: 10px;
+}
